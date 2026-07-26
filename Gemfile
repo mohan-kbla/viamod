@@ -21,7 +21,7 @@ gem "pundit", "2.5.2"
 # Pagination and Search
 gem "kaminari", "1.2.2"
 gem "ransack", "4.4.1"
-gem "friendly_id", "5.5.1"
+gem "friendly_id", "5.7.0"
 
 # Environment and Jobs
 gem "dotenv-rails", "3.2.0"
