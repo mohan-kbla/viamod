@@ -34,3 +34,7 @@
 # Ignore IDE files
 .vscode/
 .idea/
+
+# SQLite databases
+*.sqlite3
+*.sqlite3-*
