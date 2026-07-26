@@ -1,0 +1,232 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-flex align-items-center justify-content-center rounded-circle font-heading text-white fw-bold bg-indigo-500 bg-opacity-10 text-indigo-400 border border-indigo-500 border-opacity-30 fs-4" style="width: 50px; height: 50px;">
+        <%= @job_application.name[0].upper rescue 'A' %>
+      </div>
+      <div>
+        <h1 class="text-white mb-0 font-heading fs-3"><%= @job_application.name %></h1>
+        <p class="text-secondary small mb-0">Filing Date: <%= @job_application.createdAt.strftime('%B %d, %Y') %></p>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="<%= job_applications_path %>" class="btn btn-outline-secondary d-flex align-items-center gap-2 border-secondary border-opacity-25 text-secondary py-2 px-3">
+        <i class="bi bi-arrow-left"></i> Back to Intakes
+      </a>
+      <% if policy(@job_application).edit? %>
+        <a href="<%= edit_job_application_path(@job_application) %>" class="btn btn-outline-warning d-flex align-items-center gap-2 border-warning border-opacity-25 text-warning py-2 px-3">
+          <i class="bi bi-pencil"></i> Edit Details
+        </a>
+      <% end %>
+      <% if policy(@job_application).destroy? %>
+        <%= button_to job_application_path(@job_application), method: :delete, data: { confirm: "Are you sure?" }, class: "btn btn-outline-danger d-flex align-items-center gap-2 border-danger border-opacity-25 text-danger py-2 px-3" do %>
+          <i class="bi bi-trash"></i> Delete
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left column: Profile Details -->
+    <div class="col-lg-8">
+      <!-- Candidate Overview Details -->
+      <div class="card glass-card p-4 mb-4">
+        <h5 class="text-white font-heading mb-4 border-bottom border-secondary border-opacity-20 pb-3">Intake Details</h5>
+        
+        <div class="row g-3 small">
+          <div class="col-md-6">
+            <table class="table table-borderless table-sm text-secondary m-0">
+              <tr>
+                <td class="ps-0 py-2 text-muted" style="width: 140px;">Applied For:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.appliedFor %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Email Address:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.email %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Contact No:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.contactNo %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Alternate Mobile:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.alternateMobile.present? ? @job_application.alternateMobile : 'N/A' %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Date of Birth:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.dob&.strftime('%B %d, %Y') %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Marital Status:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.maritalStatus.present? ? @job_application.maritalStatus : 'N/A' %></td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="col-md-6">
+            <table class="table table-borderless table-sm text-secondary m-0">
+              <tr>
+                <td class="ps-0 py-2 text-muted" style="width: 140px;">Fathers Name:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.fathersName %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">PAN Card No:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.panCard.present? ? @job_application.panCard : 'N/A' %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Aadhaar Card No:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.aadharCard.present? ? @job_application.aadharCard : 'N/A' %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Highest Degree:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.highestQualification %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Board / Institute:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.educationBoard.present? ? @job_application.educationBoard : 'N/A' %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Marks / GPA:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.marksObtained.present? ? @job_application.marksObtained : 'N/A' %></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Experience & CTC Parameters -->
+      <div class="card glass-card p-4 mb-4">
+        <h5 class="text-white font-heading mb-4 border-bottom border-secondary border-opacity-20 pb-3">Experience & Salaries</h5>
+        
+        <div class="row g-3 small">
+          <div class="col-md-6">
+            <table class="table table-borderless table-sm text-secondary m-0">
+              <tr>
+                <td class="ps-0 py-2 text-muted" style="width: 140px;">Experience Type:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.experienceType.present? ? @job_application.experienceType : 'N/A' %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Years of Experience:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.yearsOfExperience || 0 %> years</td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Expected Join Date:</td>
+                <td class="fw-semibold text-light py-2"><%= @job_application.expectedJoiningDate&.strftime('%B %d, %Y') || 'N/A' %></td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="col-md-6">
+            <table class="table table-borderless table-sm text-secondary m-0">
+              <tr>
+                <td class="ps-0 py-2 text-muted" style="width: 140px;">Current CTC:</td>
+                <td class="fw-semibold text-light py-2">₹<%= number_with_precision(@job_application.currentCtc, precision: 2, delimiter: ',') rescue 'N/A' %></td>
+              </tr>
+              <tr>
+                <td class="ps-0 py-2 text-muted">Expected CTC:</td>
+                <td class="fw-semibold text-light py-2">₹<%= number_with_precision(@job_application.expectedCtc, precision: 2, delimiter: ',') rescue 'N/A' %></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top border-secondary border-opacity-10 small">
+          <span class="text-muted d-block mb-1.5">Detailed Experience Background:</span>
+          <p class="text-secondary mb-0" style="white-space: pre-wrap; line-height: 1.6;"><%= @job_application.experienceDetails.present? ? @job_application.experienceDetails : 'No detailed background provided.' %></p>
+        </div>
+      </div>
+
+      <!-- References & Attachments -->
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card glass-card p-4 h-100">
+            <h5 class="text-white font-heading mb-3">Reference Information</h5>
+            <% if @job_application.hasReference %>
+              <table class="table table-borderless table-sm text-secondary small m-0">
+                <tr>
+                  <td class="ps-0 py-1.5 text-muted">Name:</td>
+                  <td class="fw-semibold text-light py-1.5"><%= @job_application.referenceName %></td>
+                </tr>
+                <tr>
+                  <td class="ps-0 py-1.5 text-muted">Email:</td>
+                  <td class="fw-semibold text-light py-1.5"><%= @job_application.referenceEmail %></td>
+                </tr>
+                <tr>
+                  <td class="ps-0 py-1.5 text-muted">Contact:</td>
+                  <td class="fw-semibold text-light py-1.5"><%= @job_application.referenceContact %></td>
+                </tr>
+              </table>
+            <% else %>
+              <p class="text-secondary small mb-0">No corporate reference provided by the candidate.</p>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card glass-card p-4 h-100">
+            <h5 class="text-white font-heading mb-3">Attachments</h5>
+            <% if @job_application.cvFilePath.present? %>
+              <a href="<%= @job_application.cvFilePath %>" target="_blank" class="btn btn-outline-secondary w-100 py-3.5 border-secondary border-opacity-25 text-secondary d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-file-earmark-pdf fs-5"></i> Download Candidate CV
+              </a>
+            <% else %>
+              <p class="text-secondary small mb-0">No CV or portfolio attachment files provided.</p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: Application Stage and Interviewer Assign -->
+    <div class="col-lg-4">
+      <div class="card glass-card p-4 mb-4">
+        <h5 class="text-white font-heading mb-4 border-bottom border-secondary border-opacity-20 pb-3">Status Control</h5>
+        
+        <div class="mb-4">
+          <label class="form-label text-secondary small fw-semibold d-block">Current Status</label>
+          <% case @job_application.status %>
+          <% when 'SELECTED' %>
+            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 fs-6">Selected</span>
+          <% when 'REJECTED' %>
+            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2 fs-6">Rejected</span>
+          <% when 'SHORTLISTED' %>
+            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-2 fs-6">Shortlisted</span>
+          <% else %>
+            <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-3 py-2 fs-6">New</span>
+          <% end %>
+        </div>
+
+        <!-- Evaluation notes -->
+        <div class="mb-4 small">
+          <span class="text-muted d-block mb-1.5">Evaluation Feedback Notes:</span>
+          <div class="p-2.5 rounded-3 text-secondary" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); font-style: italic;">
+            "<%= @job_application.notes.present? ? @job_application.notes : 'No evaluation notes recorded yet.' %>"
+          </div>
+        </div>
+
+        <!-- Update Form (interviewer assignment & status updates) -->
+        <% if policy(@job_application).update? %>
+          <%= form_tag update_status_job_application_path(@job_application), method: :post, class: "border-top border-secondary border-opacity-15 pt-3.5" do %>
+            <div class="mb-3">
+              <label class="form-label text-secondary small fw-semibold">Assign Interviewer</label>
+              <%= select_tag :assignedToId, options_from_collection_for_select(@employees, :id, ->(e){ e.user.full_name rescue 'Unknown' }, @job_application.assignedToId), include_blank: "Unassigned", class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2 text-light" %>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label text-secondary small fw-semibold">Update Status</label>
+              <%= select_tag :status, options_for_select([['New', 'NEW'], ['Shortlisted', 'SHORTLISTED'], ['Selected', 'SELECTED'], ['Rejected', 'REJECTED']], @job_application.status), class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2 text-light" %>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label text-secondary small fw-semibold">Evaluation Notes</label>
+              <%= text_area_tag :notes, @job_application.notes, rows: 3, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-1.5", placeholder: "Enter feedback..." %>
+            </div>
+
+            <button type="submit" class="btn btn-premium w-100 py-2.5">Record Updates</button>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

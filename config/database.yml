@@ -1,0 +1,24 @@
+# SQLite in development/test, MySQL in production
+default: &default
+  adapter: sqlite3
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+development:
+  <<: *default
+  database: storage/development.sqlite3
+
+test:
+  <<: *default
+  database: storage/test.sqlite3
+
+# Production database configured for MySQL
+production:
+  adapter: mysql2
+  encoding: utf8mb4
+  collation: utf8mb4_unicode_ci
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("DATABASE_HOST") { "localhost" } %>
+  username: <%= ENV.fetch("DATABASE_USER") { "viamod" } %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD") { "Viamod2024Secure" } %>
+  database: <%= ENV.fetch("DATABASE_NAME") { "viamod_hrm" } %>

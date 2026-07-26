@@ -1,0 +1,48 @@
+<div class="container py-4" style="max-width: 600px;">
+  <div class="mb-4">
+    <h1 class="text-white mb-1 font-heading fs-2">Request Attendance Correction</h1>
+    <p class="text-secondary mb-0">Apply to regularize a missing punch-in/out or incorrect attendance logging for a specific day.</p>
+  </div>
+
+  <div class="card glass-card p-4">
+    <%= form_for(@regularization) do |f| %>
+      <% if @regularization.errors.any? %>
+        <div class="alert alert-danger glass-card border-danger text-danger-emphasis mb-4 p-4" role="alert">
+          <h5 class="font-heading mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Submission Errors:</h5>
+          <ul class="mb-0 small">
+            <% @regularization.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="mb-3">
+        <%= f.label :date, "Target Date", class: "form-label text-secondary small fw-semibold" %>
+        <%= f.date_field :date, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5" %>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <%= f.label :checkIn, "Correct Check In Time", class: "form-label text-secondary small fw-semibold" %>
+          <%= f.time_field :checkIn, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+        </div>
+        
+        <div class="col-md-6">
+          <%= f.label :checkOut, "Correct Check Out Time", class: "form-label text-secondary small fw-semibold" %>
+          <%= f.time_field :checkOut, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <%= f.label :reason, "Reason for Correction", class: "form-label text-secondary small fw-semibold" %>
+        <%= f.text_area :reason, rows: 4, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2", placeholder: "e.g. Forgot to punch in due to early morning meeting" %>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <%= link_to "Cancel", attendance_regularizations_path, class: "btn btn-outline-secondary border-secondary border-opacity-25 text-secondary px-4 py-2" %>
+        <%= f.submit "Submit Request", class: "btn btn-premium px-4 py-2" %>
+      </div>
+    <% end %>
+  </div>
+</div>

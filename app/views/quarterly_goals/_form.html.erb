@@ -1,0 +1,32 @@
+<%= form_for(@goal) do |f| %>
+  <% if @goal.errors.any? %>
+    <div class="alert alert-danger glass-card border-danger text-danger-emphasis mb-4 p-4" role="alert">
+      <h5 class="font-heading mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Validation Failures:</h5>
+      <ul class="mb-0 small">
+        <% @goal.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :title, "Goal Title / Key Result Area", class: "form-label text-secondary small fw-semibold" %>
+    <%= f.text_field :title, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5", required: true, placeholder: "e.g. Complete 3 feature launches with >98% test coverage" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :description, "Target KPI Description", class: "form-label text-secondary small fw-semibold" %>
+    <%= f.text_area :description, rows: 4, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2", placeholder: "Detail the specific criteria to evaluate achievements..." %>
+  </div>
+
+  <div class="mb-4">
+    <%= f.label :period, "KRA Goal Period", class: "form-label text-secondary small fw-semibold" %>
+    <%= f.select :period, [['Q1 - Fiscal Year 2026 (Apr-Jun)', 'Q1-2026'], ['Q2 - Fiscal Year 2026 (Jul-Sep)', 'Q2-2026'], ['Q3 - Fiscal Year 2026 (Oct-Dec)', 'Q3-2026'], ['Q4 - Fiscal Year 2026 (Jan-Mar)', 'Q4-2026']], {}, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5" } %>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2">
+    <%= link_to "Cancel", quarterly_goals_path, class: "btn btn-outline-secondary border-secondary border-opacity-25 text-secondary px-4 py-2" %>
+    <%= f.submit @goal.new_record? ? "Create Goal" : "Save Changes", class: "btn btn-premium px-4 py-2" %>
+  </div>
+<% end %>

@@ -1,0 +1,2 @@
+module QuarterlyGoalsHelper
+end

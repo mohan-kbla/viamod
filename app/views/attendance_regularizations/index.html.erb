@@ -1,0 +1,114 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="text-white mb-1 font-heading fs-2">Regularization Dashboard</h1>
+      <p class="text-secondary mb-0">Apply for correction of missing punches or review employee requests.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="<%= attendances_path %>" class="btn btn-outline-secondary d-flex align-items-center gap-2 border-secondary border-opacity-25 py-2 px-3 text-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Punch Portal
+      </a>
+      <% unless current_user.has_permission?('attendance', 'update') %>
+        <a href="<%= new_attendance_regularization_path %>" class="btn btn-premium d-flex align-items-center gap-2">
+          <i class="bi bi-calendar-plus"></i> Request Correction
+        </a>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Regularization List -->
+  <div class="card glass-card overflow-hidden">
+    <div class="card-header border-bottom border-secondary border-opacity-25 p-4" style="background: rgba(255,255,255,0.01);">
+      <h4 class="text-white font-heading fs-5 mb-0">
+        <% if current_user.has_permission?('attendance', 'update') %>
+          <i class="bi bi-shield-check text-indigo-400 me-2"></i>Pending Employee Corrections
+        <% else %>
+          <i class="bi bi-clock-history text-indigo-400 me-2"></i>My Correction History
+        <% end %>
+      </h4>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-border-color: rgba(255,255,255,0.05);">
+        <thead>
+          <tr>
+            <% if current_user.has_permission?('attendance', 'update') %>
+              <th class="ps-4 py-3 text-secondary font-heading text-uppercase small">Employee</th>
+            <% else %>
+              <th class="ps-4 py-3 text-secondary font-heading text-uppercase small">Date</th>
+            <% end %>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Target Date</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Requested Check In</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Requested Check Out</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Reason</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Status</th>
+            <% if current_user.has_permission?('attendance', 'update') %>
+              <th class="pe-4 py-3 text-secondary font-heading text-uppercase small text-end">Actions</th>
+            <% else %>
+              <th class="pe-4 py-3 text-secondary font-heading text-uppercase small">Remarks</th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @regularizations.any? %>
+            <% @regularizations.each do |reg| %>
+              <tr>
+                <% if current_user.has_permission?('attendance', 'update') %>
+                  <td class="ps-4">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="d-flex align-items-center justify-content-center rounded-circle font-heading text-white fw-bold" style="background: var(--accent-gradient); width: 36px; height: 36px;">
+                        <%= reg.employee.user.firstName[0].upper rescue 'E' %>
+                      </div>
+                      <div>
+                        <h6 class="text-white mb-0 small fw-semibold"><%= reg.employee.user.full_name rescue 'Unknown' %></h6>
+                        <span class="text-secondary small"><%= reg.employee.employeeId %></span>
+                      </div>
+                    </div>
+                  </td>
+                <% else %>
+                  <td class="ps-4 text-light fw-medium"><%= reg.createdAt.strftime('%b %d, %Y') %></td>
+                <% end %>
+                <td class="text-light fw-medium"><%= reg.date.to_date.strftime('%b %d, %Y') rescue reg.date %></td>
+                <td class="text-secondary"><%= reg.checkIn&.in_time_zone('Asia/Kolkata')&.strftime('%I:%M %p') || 'N/A' %></td>
+                <td class="text-secondary"><%= reg.checkOut&.in_time_zone('Asia/Kolkata')&.strftime('%I:%M %p') || 'N/A' %></td>
+                <td class="text-secondary small"><%= reg.reason %></td>
+                <td>
+                  <% case reg.status %>
+                  <% when 'APPROVED' %>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2.5 py-1.5">Approved</span>
+                  <% when 'PENDING' %>
+                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2.5 py-1.5">Pending</span>
+                  <% else %>
+                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2.5 py-1.5">Rejected</span>
+                  <% end %>
+                </td>
+                <% if current_user.has_permission?('attendance', 'update') %>
+                  <td class="pe-4 text-end">
+                    <div class="d-inline-flex gap-2 justify-content-end">
+                      <%= button_to approve_attendance_regularization_path(reg), method: :post, class: "btn btn-success btn-sm px-3" do %>
+                        <i class="bi bi-check-circle"></i> Approve
+                      <% end %>
+                      
+                      <%= form_tag reject_attendance_regularization_path(reg), method: :post, class: "d-inline-flex gap-1" do %>
+                        <input type="text" name="rejected_reason" placeholder="Reason..." required class="form-control form-control-sm bg-dark bg-opacity-20 text-white border-secondary border-opacity-25" style="max-width: 130px;">
+                        <button type="submit" class="btn btn-danger btn-sm px-3"><i class="bi bi-x-circle"></i> Reject</button>
+                      <% end %>
+                    </div>
+                  </td>
+                <% else %>
+                  <td class="pe-4 text-secondary small"><%= reg.rejectedReason %></td>
+                <% end %>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="7" class="text-center py-5 text-secondary">
+                <i class="bi bi-clock-history fs-1 d-block mb-3 opacity-25"></i>
+                No regularization requests found.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

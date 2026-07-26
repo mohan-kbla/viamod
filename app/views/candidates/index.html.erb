@@ -1,0 +1,116 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="text-white mb-1 font-heading fs-2">Candidate Directory</h1>
+      <p class="text-secondary mb-0">Track applicant stages, log screening metrics, and schedule interviews.</p>
+    </div>
+    <% if policy(Candidate).create? %>
+      <a href="<%= new_candidate_path %>" class="btn btn-premium d-flex align-items-center gap-2">
+        <i class="bi bi-plus-circle"></i> Add Candidate Profile
+      </a>
+    <% end %>
+  </div>
+
+  <!-- Search & Filter Card -->
+  <div class="card glass-card p-4 mb-4">
+    <%= search_form_for @q, url: candidates_path, method: :get, class: "row g-3 align-items-end" do |f| %>
+      <div class="col-md-4">
+        <%= f.label :name_or_email_cont, "Search Name / Email", class: "form-label text-secondary small fw-semibold" %>
+        <%= f.search_field :name_or_email_cont, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2", placeholder: "Name or email..." %>
+      </div>
+
+      <div class="col-md-3">
+        <%= f.label :stage_eq, "Pipeline Stage", class: "form-label text-secondary small fw-semibold" %>
+        <%= f.select :stage_eq, [['Applied', 'APPLIED'], ['Shortlisted', 'SHORTLISTED'], ['Interviewed', 'INTERVIEWED'], ['Hired', 'HIRED'], ['Rejected', 'REJECTED']], { include_blank: "All Stages" }, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" } %>
+      </div>
+
+      <div class="col-md-3">
+        <%= f.label :jobPostingId_eq, "Job Posting", class: "form-label text-secondary small fw-semibold" %>
+        <%= f.collection_select :jobPostingId_eq, @job_postings_filter, :id, :title, { include_blank: "All Jobs" }, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" } %>
+      </div>
+
+      <div class="col-md-2 d-flex gap-2">
+        <%= f.submit "Search", class: "btn btn-premium w-100 py-2" %>
+        <a href="<%= candidates_path %>" class="btn btn-outline-secondary w-100 py-2 border-secondary border-opacity-25 text-secondary">Reset</a>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Candidates table -->
+  <div class="card glass-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-border-color: rgba(255,255,255,0.05);">
+        <thead>
+          <tr>
+            <th class="ps-4 py-3 text-secondary font-heading text-uppercase small">Candidate Name</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Contact No</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Applied For</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small text-center">AI Score / Rating</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Stage</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Interview Date</th>
+            <th class="pe-4 py-3 text-secondary font-heading text-uppercase small text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @candidates.any? %>
+            <% @candidates.each do |c| %>
+              <tr>
+                <td class="ps-4 fw-semibold">
+                  <a href="<%= candidate_path(c) %>" class="text-white text-decoration-none hover-indigo"><%= c.name %></a>
+                  <span class="text-secondary d-block small" style="font-size: 11px;"><%= c.email %></span>
+                </td>
+                <td class="text-light small"><%= c.phone.present? ? c.phone : 'N/A' %></td>
+                <td class="text-light small"><%= c.job_posting.title rescue 'Unknown Posting' %></td>
+                <td class="text-center">
+                  <!-- AI Score / Rating stars combo -->
+                  <div class="d-flex flex-column align-items-center">
+                    <span class="text-indigo-300 small fw-bold mb-0.5">AI: <%= c.aiScore.present? ? c.aiScore : 'N/A' %></span>
+                    <div class="text-warning" style="font-size: 10px;">
+                      <% (1..5).each do |star| %>
+                        <% if c.rating && c.rating >= star %>
+                          <i class="bi bi-star-fill"></i>
+                        <% else %>
+                          <i class="bi bi-star text-muted"></i>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <% case c.stage %>
+                  <% when 'HIRED' %>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2.5 py-1.5">Hired</span>
+                  <% when 'REJECTED' %>
+                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2.5 py-1.5">Rejected</span>
+                  <% when 'INTERVIEWED' %>
+                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2.5 py-1.5">Interviewed</span>
+                  <% when 'SHORTLISTED' %>
+                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2.5 py-1.5">Shortlisted</span>
+                  <% else %>
+                    <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-2.5 py-1.5">Applied</span>
+                  <% end %>
+                </td>
+                <td class="text-secondary small"><%= c.interviewDate&.strftime('%b %d, %Y %I:%M %p') || 'Not Set' %></td>
+                <td class="pe-4 text-end">
+                  <div class="d-inline-flex gap-1.5">
+                    <a href="<%= candidate_path(c) %>" class="btn btn-outline-secondary btn-sm border-secondary border-opacity-25 text-secondary px-2.5"><i class="bi bi-eye"></i></a>
+                    <% if policy(c).edit? %>
+                      <a href="<%= edit_candidate_path(c) %>" class="btn btn-outline-warning btn-sm border-warning border-opacity-25 text-warning px-2.5"><i class="bi bi-pencil"></i></a>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="7" class="text-center py-5 text-secondary">
+                <i class="bi bi-person-badge fs-1 d-block mb-3 opacity-25"></i>
+                No candidate profiles found.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

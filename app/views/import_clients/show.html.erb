@@ -1,0 +1,275 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="text-white mb-1 font-heading fs-3"><%= @import_client.name %></h1>
+      <p class="text-secondary mb-0">Client Code: <%= @import_client.code %> &bull; Setup schemas, map spreadsheets, and monitor uploads.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="<%= import_clients_path %>" class="btn btn-outline-secondary d-flex align-items-center gap-2 border-secondary border-opacity-25 text-secondary py-2 px-3">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+      </a>
+      <button class="btn btn-premium d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#newSchemaModal">
+        <i class="bi bi-plus-circle"></i> Define Schema Mappings
+      </button>
+      <button class="btn btn-premium d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#uploadFileModal">
+        <i class="bi bi-upload"></i> Upload Excel Workbook
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Active Schemas -->
+    <div class="col-lg-5">
+      <div class="card glass-card p-4 h-100">
+        <h5 class="text-white font-heading mb-4 border-bottom border-secondary border-opacity-20 pb-3"><i class="bi bi-gear-fill text-indigo-400 me-2"></i>Active Schemas (<%= @schemas.count %>)</h5>
+        
+        <div class="d-flex flex-column gap-3">
+          <% if @schemas.any? %>
+            <% @schemas.each do |schema| %>
+              <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.04);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <h6 class="text-white mb-0 small fw-bold"><%= schema.name %> (v<%= schema.version %>)</h6>
+                  <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size: 9px;">Active</span>
+                </div>
+                <p class="text-secondary small mb-3"><%= schema.description.present? ? schema.description : 'No description.' %></p>
+                
+                <!-- Display mappings attributes summary -->
+                <div class="border-top border-secondary border-opacity-10 pt-2 small">
+                  <span class="text-muted d-block mb-1.5" style="font-size: 10px;">Attributes Mapping:</span>
+                  <div class="d-flex flex-wrap gap-1.5">
+                    <% (schema.mappings || {}).each do |excel_header, mapping| %>
+                      <span class="badge bg-dark bg-opacity-50 text-light border border-secondary border-opacity-20 px-2 py-1" style="font-size: 10px;">
+                        <%= excel_header %> <i class="bi bi-arrow-right text-muted mx-0.5"></i> <%= mapping['canonicalName'] %> (<%= mapping['dataType'] %>)
+                      </span>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          <% else %>
+            <p class="text-muted small text-center py-4 mb-0">No active mapping schemas defined.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Previous Jobs lists -->
+    <div class="col-lg-7">
+      <div class="card glass-card p-4 h-100">
+        <h5 class="text-white font-heading mb-4 border-bottom border-secondary border-opacity-20 pb-3"><i class="bi bi-list-task text-indigo-400 me-2"></i>Processing History / Jobs (<%= @jobs.count %>)</h5>
+        
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-border-color: rgba(255,255,255,0.05);">
+            <thead>
+              <tr>
+                <th class="ps-0 py-2.5 text-secondary font-heading text-uppercase small" style="font-size: 11px;">Original Filename</th>
+                <th class="py-2.5 text-secondary font-heading text-uppercase small text-center" style="font-size: 11px;">Valid / Error Rows</th>
+                <th class="py-2.5 text-secondary font-heading text-uppercase small" style="font-size: 11px;">Status</th>
+                <th class="pe-0 py-2.5 text-secondary font-heading text-uppercase small text-end" style="font-size: 11px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if @jobs.any? %>
+                <% @jobs.each do |job| %>
+                  <tr>
+                    <td class="ps-0">
+                      <span class="text-light small fw-bold d-block text-truncate" style="max-width: 180px;"><%= job.originalName %></span>
+                      <span class="text-secondary small" style="font-size: 10px;"><%= job.createdAt.strftime('%b %d, %Y %I:%M %p') %></span>
+                    </td>
+                    <td class="text-center">
+                      <span class="text-success small fw-semibold"><%= job.validRows %></span> /
+                      <span class="text-danger small fw-semibold"><%= job.errorRows %></span>
+                      <span class="text-secondary small d-block" style="font-size: 9px;">Total: <%= job.totalRows %></span>
+                    </td>
+                    <td>
+                      <% case job.status %>
+                      <% when 'COMPLETED' %>
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size: 10px;">Completed</span>
+                      <% when 'COMPLETED_WITH_ERRORS' %>
+                        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25" style="font-size: 10px;">Errors Found</span>
+                      <% when 'FAILED' %>
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25" style="font-size: 10px;">Failed</span>
+                      <% else %>
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25" style="font-size: 10px;">Processing</span>
+                      <% end %>
+                    </td>
+                    <td class="pe-0 text-end">
+                      <a href="<%= import_job_path(job) %>" class="btn btn-outline-secondary btn-xs py-1 px-2.5 text-secondary border-secondary border-opacity-25" style="font-size: 10px;"><i class="bi bi-eye"></i> View Records</a>
+                    </td>
+                  </tr>
+                <% end %>
+              <% else %>
+                <tr>
+                  <td colspan="4" class="text-center py-5 text-secondary">
+                    No spreadsheet upload jobs processed.
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Define Schema Mappings -->
+<div class="modal fade" id="newSchemaModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dark">
+    <div class="modal-content bg-dark text-white border border-secondary border-opacity-25">
+      <div class="modal-header border-secondary border-opacity-15">
+        <h5 class="modal-title font-heading"><i class="bi bi-gear-fill text-indigo-400 me-2"></i>Define Schema Mappings</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <%= form_for [@import_client, @new_schema] do |f| %>
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <%= f.label :name, "Schema Mapping Name", class: "form-label text-secondary small fw-semibold" %>
+              <%= f.text_field :name, class: "form-control bg-dark bg-opacity-30 text-white border-secondary border-opacity-25 py-2", required: true, placeholder: "e.g. Employee Roster Schema" %>
+            </div>
+            
+            <div class="col-md-6">
+              <%= f.label :description, "Brief Description", class: "form-label text-secondary small fw-semibold" %>
+              <%= f.text_field :description, class: "form-control bg-dark bg-opacity-30 text-white border-secondary border-opacity-25 py-2", placeholder: "e.g. Standard mapping for monthly hires" %>
+            </div>
+          </div>
+
+          <h6 class="text-white font-heading mt-4 mb-2.5 d-flex justify-content-between align-items-center">
+            <span>Attributes Mappings</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm border-secondary border-opacity-25 text-secondary" id="add-mapping-row-btn" style="font-size: 11px;">
+              <i class="bi bi-plus-lg"></i> Add Attribute
+            </button>
+          </h6>
+
+          <div id="mapping-rows-container" class="d-flex flex-column gap-2">
+            <!-- Header Labels -->
+            <div class="row g-2.5 text-secondary small fw-bold">
+              <div class="col-md-4">Excel Header Column Name</div>
+              <div class="col-md-4">Target Database Field (Canonical)</div>
+              <div class="col-md-2">Data Type</div>
+              <div class="col-md-1 text-center">Required</div>
+              <div class="col-md-1"></div>
+            </div>
+
+            <!-- Pre-render one row -->
+            <div class="mapping-row row g-2.5 align-items-center">
+              <div class="col-md-4">
+                <input type="text" name="headers[]" class="form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-1.5 small" placeholder="e.g. Employee Email" required>
+              </div>
+              <div class="col-md-4">
+                <input type="text" name="canonicals[]" class="form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-1.5 small" placeholder="e.g. email" required>
+              </div>
+              <div class="col-md-2">
+                <select name="types[]" class="form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-1.5 text-light small">
+                  <option value="string">String</option>
+                  <option value="number">Number</option>
+                  <option value="date">Date</option>
+                  <option value="boolean">Boolean</option>
+                  <option value="email">Email</option>
+                  <option value="phone">Phone</option>
+                </select>
+              </div>
+              <div class="col-md-1 text-center">
+                <input type="checkbox" name="requireds[]" value="1" class="form-check-input bg-dark border-secondary border-opacity-25">
+              </div>
+              <div class="col-md-1 text-center">
+                <button type="button" class="btn btn-outline-danger btn-sm border-danger border-opacity-20 text-danger remove-mapping-row-btn px-2"><i class="bi bi-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary border-opacity-15">
+          <button type="button" class="btn btn-outline-secondary border-secondary border-opacity-25 text-secondary" data-bs-dismiss="modal">Cancel</button>
+          <%= f.submit "Save Schema Mapping", class: "btn btn-premium px-4" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Upload Excel Workbook -->
+<div class="modal fade" id="uploadFileModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dark">
+    <div class="modal-content bg-dark text-white border border-secondary border-opacity-25">
+      <div class="modal-header border-secondary border-opacity-15">
+        <h5 class="modal-title font-heading"><i class="bi bi-upload text-indigo-400 me-2"></i>Upload Excel Workbook</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <%= form_tag import_client_import_jobs_path(@import_client), method: :post, multipart: true do %>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label text-secondary small fw-semibold">Choose Schema Mapping</label>
+            <select name="schemaId" class="form-select bg-dark bg-opacity-30 text-white border-secondary border-opacity-25 py-2.5 text-light" required>
+              <option value="">Choose Mapping Schema...</option>
+              <% @schemas.each do |s| %>
+                <option value="<%= s.id %>"><%= s.name %> (v<%= s.version %>)</option>
+              <% end %>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label text-secondary small fw-semibold">Select Excel File (.xlsx / .xls)</label>
+            <input type="file" name="file" accept=".xlsx, .xls" class="form-control bg-dark bg-opacity-30 text-white border-secondary border-opacity-25 py-2" required>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary border-opacity-15">
+          <button type="button" class="btn btn-outline-secondary border-secondary border-opacity-25 text-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-premium px-4">Upload and Parse</button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const container = document.getElementById("mapping-rows-container");
+    const addBtn = document.getElementById("add-mapping-row-btn");
+
+    if (addBtn && container) {
+      addBtn.addEventListener("click", () => {
+        const rowHtml = `
+          <div class="mapping-row row g-2.5 align-items-center">
+            <div class="col-md-4">
+              <input type="text" name="headers[]" class="form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-1.5 small" placeholder="e.g. Employee Email" required>
+            </div>
+            <div class="col-md-4">
+              <input type="text" name="canonicals[]" class="form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-1.5 small" placeholder="e.g. email" required>
+            </div>
+            <div class="col-md-2">
+              <select name="types[]" class="form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-1.5 text-light small">
+                <option value="string">String</option>
+                <option value="number">Number</option>
+                <option value="date">Date</option>
+                <option value="boolean">Boolean</option>
+                <option value="email">Email</option>
+                <option value="phone">Phone</option>
+              </select>
+            </div>
+            <div class="col-md-1 text-center">
+              <input type="checkbox" name="requireds[]" value="1" class="form-check-input bg-dark border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-1 text-center">
+              <button type="button" class="btn btn-outline-danger btn-sm border-danger border-opacity-20 text-danger remove-mapping-row-btn px-2"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>
+        `;
+        container.insertAdjacentHTML("beforeend", rowHtml);
+      });
+
+      container.addEventListener("click", (e) => {
+        const removeBtn = e.target.closest(".remove-mapping-row-btn");
+        if (removeBtn) {
+          const row = removeBtn.closest(".mapping-row");
+          if (container.querySelectorAll(".mapping-row").length > 2) { // accounts for header labels
+            row.remove();
+          } else {
+            alert("At least one mapping rule is required.");
+          }
+        }
+      });
+    }
+  });
+</script>

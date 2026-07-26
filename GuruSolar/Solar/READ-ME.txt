@@ -1,0 +1,19 @@
+  =>  Template Name    : SOLAR - Solar Energy Website Template
+
+  =>  Template Link    : https://htmlcodex.com/solar-energy-website-template
+
+  =>  Template License : https://htmlcodex.com/license (or read the LICENSE.txt file)
+
+  =>  Template Author  : HTML Codex
+
+  =>  Author Website   : https://htmlcodex.com
+  
+  
+Solar Pumpsets
+On Grid
+Off Grid
+Hybrid
+RO Plants
+
+
+1366 pixels X 768 Pixels

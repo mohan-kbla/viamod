@@ -1,0 +1,67 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="text-secondary small fw-semibold text-uppercase font-heading">Department Profile</span>
+      <h1 class="text-white mb-1 font-heading fs-2"><%= @department.name %> (<%= @department.code %>)</h1>
+      <p class="text-secondary mb-0">Total active headcount: <strong class="text-light"><%= @employees.count %></strong></p>
+    </div>
+    <div class="d-flex gap-2">
+      <% if policy(@department).edit? %>
+        <a href="<%= edit_department_path(@department) %>" class="btn btn-outline-warning border-warning border-opacity-25 py-2 px-3 text-warning"><i class="bi bi-pencil"></i> Edit Details</a>
+      <% end %>
+      <a href="<%= departments_path %>" class="btn btn-outline-secondary border-secondary border-opacity-25 py-2 px-3 text-secondary"><i class="bi bi-arrow-left"></i> Back Directories</a>
+    </div>
+  </div>
+
+  <!-- Members Table -->
+  <div class="card glass-card overflow-hidden">
+    <div class="card-header border-bottom border-secondary border-opacity-25 p-4" style="background: rgba(255,255,255,0.01);">
+      <h4 class="text-white font-heading fs-5 mb-0"><i class="bi bi-people text-indigo-400 me-2"></i>Department Members</h4>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-border-color: rgba(255,255,255,0.05);">
+        <thead>
+          <tr>
+            <th class="ps-4 py-3 text-secondary font-heading text-uppercase small">Name</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Employee ID</th>
+            <th class="py-3 text-secondary font-heading text-uppercase small">Designation</th>
+            <th class="pe-4 py-3 text-secondary font-heading text-uppercase small text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @employees.any? %>
+            <% @employees.each do |emp| %>
+              <tr>
+                <td class="ps-4">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center rounded-circle font-heading text-white fw-bold" style="background: var(--accent-gradient); width: 36px; height: 36px;">
+                      <%= emp.user.firstName[0].upper rescue 'E' %>
+                    </div>
+                    <div>
+                      <h6 class="text-white mb-0 small fw-semibold"><%= emp.user.full_name rescue 'Unknown' %></h6>
+                      <span class="text-secondary small"><%= emp.user.email rescue '' %></span>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-light fw-medium"><%= emp.employeeId %></td>
+                <td class="text-secondary"><%= emp.designation %></td>
+                <td class="pe-4 text-end">
+                  <a href="<%= employee_path(emp) %>" class="btn btn-outline-info btn-sm border-info border-opacity-25 text-info px-3">
+                    <i class="bi bi-eye"></i> View Profile
+                  </a>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="4" class="text-center py-5 text-secondary">
+                <i class="bi bi-people fs-1 d-block mb-3 opacity-25"></i>
+                No members found in this department.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

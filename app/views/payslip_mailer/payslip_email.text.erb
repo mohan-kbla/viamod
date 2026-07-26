@@ -1,0 +1,13 @@
+Viamod Technologies
+==================================================
+
+Hi <%= @user.firstName %>,
+
+Your monthly payslip for <%= @month_names[@payroll.month - 1] %> <%= @payroll.year %> has been generated and is now ready for review.
+
+Net Salary Credited: ₹<%= number_with_precision(@payroll.netSalary, precision: 2, delimiter: ',') %>
+
+You can view, print, or download the detailed breakdown (earnings, PF, ESI, and TDS deductions) directly from the Viamod HRMS employee portal.
+
+---
+This is an automated system notification. Please do not reply directly to this email.

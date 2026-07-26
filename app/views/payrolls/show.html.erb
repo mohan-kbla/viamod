@@ -1,0 +1,188 @@
+<div class="container py-4" style="max-width: 900px;">
+  <!-- Action Buttons for Print/Back (Hidden on Print) -->
+  <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+    <a href="<%= payrolls_path(month: @payroll.month, year: @payroll.year) %>" class="btn btn-outline-secondary d-flex align-items-center gap-2 border-secondary border-opacity-25 text-secondary">
+      <i class="bi bi-arrow-left"></i> Back to Registers
+    </a>
+    <button onclick="window.print()" class="btn btn-premium d-flex align-items-center gap-2">
+      <i class="bi bi-printer"></i> Print Payslip
+    </button>
+  </div>
+
+  <!-- Detailed Payslip Box -->
+  <div class="card bg-white text-dark p-5 shadow-sm border border-light" style="border-radius: 8px;">
+    <!-- Corporate Header -->
+    <div class="row align-items-center border-bottom pb-4 mb-4" style="border-color: #dee2e6 !important;">
+      <div class="col-md-6">
+        <h2 class="font-heading fw-bold text-indigo-700 m-0" style="color: #4f46e5;">VIAMOD TECHNOLOGIES</h2>
+        <p class="text-muted small m-0 mt-1">St Sleek Street, Tech Hub, Mumbai, MH, India</p>
+      </div>
+      <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <h4 class="font-heading fw-semibold text-uppercase m-0" style="letter-spacing: 0.5px; color: #111827;">Payslip for Period</h4>
+        <h5 class="text-indigo-600 fw-bold m-0 mt-1" style="color: #6366f1;"><%= @month_names[@payroll.month - 1] %> <%= @payroll.year %></h5>
+      </div>
+    </div>
+
+    <!-- Employee Metadata Details -->
+    <div class="row g-4 mb-5 small">
+      <div class="col-md-6">
+        <table class="table table-sm table-borderless m-0">
+          <tr>
+            <td class="text-muted ps-0 py-1" style="width: 140px;">Employee ID:</td>
+            <td class="fw-semibold py-1"><%= @employee.employeeId %></td>
+          </tr>
+          <tr>
+            <td class="text-muted ps-0 py-1">Full Name:</td>
+            <td class="fw-semibold py-1"><%= @user.full_name %></td>
+          </tr>
+          <tr>
+            <td class="text-muted ps-0 py-1">Department:</td>
+            <td class="fw-semibold py-1"><%= @employee.department.name rescue 'Unassigned' %></td>
+          </tr>
+          <tr>
+            <td class="text-muted ps-0 py-1">Designation:</td>
+            <td class="fw-semibold py-1"><%= @employee.designation %></td>
+          </tr>
+        </table>
+      </div>
+      <div class="col-md-6">
+        <table class="table table-sm table-borderless m-0">
+          <tr>
+            <td class="text-muted ps-0 py-1" style="width: 140px;">Bank Account No:</td>
+            <td class="fw-semibold py-1"><%= @employee.bankAccount.present? ? @employee.bankAccount : 'N/A' %></td>
+          </tr>
+          <tr>
+            <td class="text-muted ps-0 py-1">Bank Name / IFSC:</td>
+            <td class="fw-semibold py-1"><%= @employee.bankName %> / <%= @employee.bankIfsc %></td>
+          </tr>
+          <tr>
+            <td class="text-muted ps-0 py-1">PAN Number:</td>
+            <td class="fw-semibold py-1"><%= @employee.panNumber.present? ? @employee.panNumber : 'N/A' %></td>
+          </tr>
+          <tr>
+            <td class="text-muted ps-0 py-1">Aadhaar Number:</td>
+            <td class="fw-semibold py-1"><%= @employee.aadharNumber.present? ? @employee.aadharNumber : 'N/A' %></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Earnings vs Deductions Table Grid -->
+    <div class="row g-0 border border-bottom-0 mb-4" style="border-color: #dee2e6 !important;">
+      <!-- Earnings Section -->
+      <div class="col-md-6 border-end" style="border-color: #dee2e6 !important;">
+        <div class="p-3 bg-light border-bottom fw-bold font-heading small text-uppercase" style="border-color: #dee2e6 !important; letter-spacing: 0.5px; color: #4b5563;">Earnings</div>
+        <table class="table table-sm table-borderless m-0 text-dark small">
+          <tr class="border-bottom" style="border-color: #f3f4f6 !important;">
+            <td class="p-3">Basic Salary</td>
+            <td class="p-3 text-end fw-semibold">₹<%= number_with_precision(@payroll.basicSalary, precision: 2, delimiter: ',') %></td>
+          </tr>
+          <tr class="border-bottom" style="border-color: #f3f4f6 !important;">
+            <td class="p-3">House Rent Allowance (HRA)</td>
+            <td class="p-3 text-end fw-semibold">₹<%= number_with_precision(@payroll.hra, precision: 2, delimiter: ',') %></td>
+          </tr>
+          <tr class="border-bottom" style="border-color: #f3f4f6 !important;">
+            <td class="p-3">Dearness Allowance (DA)</td>
+            <td class="p-3 text-end fw-semibold">₹<%= number_with_precision(@payroll.da, precision: 2, delimiter: ',') %></td>
+          </tr>
+          <tr class="border-bottom" style="border-color: #f3f4f6 !important;">
+            <td class="p-3">Allowances</td>
+            <td class="p-3 text-end fw-semibold">₹<%= number_with_precision(@payroll.allowances || 0, precision: 2, delimiter: ',') %></td>
+          </tr>
+          <tr class="border-bottom" style="border-color: #f3f4f6 !important;">
+            <td class="p-3">Overtime Pay</td>
+            <td class="p-3 text-end fw-semibold">₹<%= number_with_precision(@payroll.overtime || 0, precision: 2, delimiter: ',') %></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Deductions Section -->
+      <div class="col-md-6">
+        <div class="p-3 bg-light border-bottom fw-bold font-heading small text-uppercase" style="border-color: #dee2e6 !important; letter-spacing: 0.5px; color: #4b5563;">Deductions</div>
+        <table class="table table-sm table-borderless m-0 text-dark small">
+          <tr class="border-bottom" style="border-color: #f3f4f6 !important;">
+            <td class="p-3">Provident Fund (PF)</td>
+            <td class="p-3 text-end fw-semibold text-danger">₹<%= number_with_precision(@payroll.pf, precision: 2, delimiter: ',') %></td>
+          </tr>
+          <tr class="border-bottom" style="border-color: #f3f4f6 !important;">
+            <td class="p-3">Employee State Insurance (ESI)</td>
+            <td class="p-3 text-end fw-semibold text-danger">₹<%= number_with_precision(@payroll.esi, precision: 2, delimiter: ',') %></td>
+          </tr>
+          <tr class="border-bottom" style="border-color: #f3f4f6 !important;">
+            <td class="p-3">Tax Deducted at Source (TDS)</td>
+            <td class="p-3 text-end fw-semibold text-danger">₹<%= number_with_precision(@payroll.tds, precision: 2, delimiter: ',') %></td>
+          </tr>
+          <tr class="border-bottom" style="border-color: #f3f4f6 !important;">
+            <td class="p-3">Professional Tax (PT)</td>
+            <td class="p-3 text-end fw-semibold text-danger">₹<%= number_with_precision(@payroll.professionalTax, precision: 2, delimiter: ',') %></td>
+          </tr>
+          <tr class="border-bottom" style="border-color: #f3f4f6 !important;">
+            <td class="p-3">Other Deductions</td>
+            <td class="p-3 text-end fw-semibold text-danger">₹<%= number_with_precision(@payroll.otherDeductions || 0, precision: 2, delimiter: ',') %></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Summary Row -->
+    <div class="row g-0 border mb-5 font-heading text-dark text-uppercase small fw-bold" style="border-color: #dee2e6 !important;">
+      <div class="col-md-6 border-end p-3 bg-light d-flex justify-content-between" style="border-color: #dee2e6 !important;">
+        <span>Gross Earnings</span>
+        <span>₹<%= number_with_precision(@payroll.grossSalary, precision: 2, delimiter: ',') %></span>
+      </div>
+      <div class="col-md-6 p-3 bg-light d-flex justify-content-between">
+        <span>Total Deductions</span>
+        <span>₹<%= number_with_precision(@payroll.totalDeductions, precision: 2, delimiter: ',') %></span>
+      </div>
+    </div>
+
+    <!-- Final Net Pay Box -->
+    <div class="card border border-indigo-200 bg-indigo-50 bg-opacity-30 p-4 d-flex flex-column flex-md-row align-items-center justify-content-between mb-5" style="border-color: #e0e7ff !important; background-color: #f5f7ff;">
+      <div>
+        <h5 class="font-heading fw-semibold text-uppercase text-indigo-800 m-0 mb-1" style="font-size: 13px; color: #3730a3;">Net Salary Payable</h5>
+        <p class="text-muted small m-0">Net Salary = Gross Earnings - Total Deductions</p>
+      </div>
+      <div class="text-md-end mt-3 mt-md-0">
+        <h2 class="font-heading fw-bold text-indigo-700 m-0" style="color: #4f46e5;">₹<%= number_with_precision(@payroll.netSalary, precision: 2, delimiter: ',') %></h2>
+      </div>
+    </div>
+
+    <!-- Bottom Signature Box -->
+    <div class="row align-items-end mt-5 pt-4 border-top" style="border-color: #f3f4f6 !important;">
+      <div class="col-md-6 text-muted small">
+        <p class="m-0">System Generated Payslip.</p>
+        <p class="m-0">Viamod HRMS Portal Verification Code: <%= @payroll.id %></p>
+      </div>
+      <div class="col-md-6 text-md-end mt-4 mt-md-0">
+        <div class="d-inline-block text-center border-top pt-2 px-4" style="border-color: #ced4da !important; width: 220px;">
+          <p class="fw-semibold text-dark small m-0">Authorized Signatory</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* CSS printable styles */
+  @media print {
+    body {
+      background: none !important;
+      color: #000 !important;
+      padding: 0 !important;
+    }
+    .container {
+      max-width: 100% !important;
+      width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .card {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+    .d-print-none {
+      display: none !important;
+    }
+  }
+</style>

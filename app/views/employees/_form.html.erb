@@ -1,0 +1,166 @@
+<%= form_for(@employee) do |f| %>
+  <% if @employee.errors.any? %>
+    <div class="alert alert-danger glass-card border-danger text-danger-emphasis mb-4 p-4" role="alert">
+      <h5 class="font-heading mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Please correct the following errors:</h5>
+      <ul class="mb-0 small">
+        <% @employee.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-4">
+    <!-- Card 1: Account Details (User) -->
+    <div class="col-lg-6">
+      <div class="card glass-card p-4 h-100">
+        <h3 class="text-white font-heading fs-5 mb-4 border-bottom border-secondary border-opacity-25 pb-3">
+          <i class="bi bi-person-gear text-indigo-400"></i> Account details
+        </h3>
+        
+        <%= f.fields_for :user do |uf| %>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <%= uf.label :firstName, "First Name", class: "form-label text-secondary small fw-semibold" %>
+              <%= uf.text_field :firstName, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+            </div>
+            
+            <div class="col-md-6">
+              <%= uf.label :lastName, "Last Name", class: "form-label text-secondary small fw-semibold" %>
+              <%= uf.text_field :lastName, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+            </div>
+            
+            <div class="col-12">
+              <%= uf.label :email, "Email Address", class: "form-label text-secondary small fw-semibold" %>
+              <%= uf.email_field :email, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+            </div>
+
+            <% if @employee.new_record? %>
+              <div class="col-12">
+                <%= uf.label :password, "Password", class: "form-label text-secondary small fw-semibold" %>
+                <%= uf.password_field :password, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2", placeholder: "Min 6 characters" %>
+              </div>
+            <% end %>
+
+            <div class="col-md-6">
+              <%= uf.label :phone, "Phone Number", class: "form-label text-secondary small fw-semibold" %>
+              <%= uf.text_field :phone, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+            </div>
+
+            <div class="col-md-6">
+              <%= uf.label :role, "System Role", class: "form-label text-secondary small fw-semibold" %>
+              <%= uf.select :role, User.roles.keys.map { |r| [r.humanize, r.upcase] }, {}, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" } %>
+            </div>
+
+            <div class="col-12">
+              <%= uf.label :status, "Access Status", class: "form-label text-secondary small fw-semibold" %>
+              <%= uf.select :status, User.statuses.keys.map { |s| [s.humanize, s.upcase] }, {}, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" } %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Card 2: Professional Details (Employee) -->
+    <div class="col-lg-6">
+      <div class="card glass-card p-4 h-100">
+        <h3 class="text-white font-heading fs-5 mb-4 border-bottom border-secondary border-opacity-25 pb-3">
+          <i class="bi bi-briefcase text-pink-400"></i> Corporate details
+        </h3>
+        
+        <div class="row g-3">
+          <div class="col-md-6">
+            <%= f.label :employeeId, "Employee ID", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.text_field :employeeId, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2", placeholder: "e.g. VIA-044" %>
+          </div>
+
+          <div class="col-md-6">
+            <%= f.label :designation, class: "form-label text-secondary small fw-semibold" %>
+            <%= f.text_field :designation, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2", placeholder: "e.g. Senior Architect" %>
+          </div>
+
+          <div class="col-md-6">
+            <%= f.label :departmentId, "Department", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.select :departmentId, options_from_collection_for_select(@departments, :id, :name, @employee.departmentId), {}, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" } %>
+          </div>
+
+          <div class="col-md-6">
+            <%= f.label :branchId, "Branch", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.select :branchId, options_from_collection_for_select(@branches, :id, :name, @employee.branchId), { include_blank: "Unassigned" }, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" } %>
+          </div>
+
+          <div class="col-md-6">
+            <%= f.label :employmentType, "Employment Type", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.select :employmentType, [['Full Time', 'FULL_TIME'], ['Part Time', 'PART_TIME'], ['Contract', 'CONTRACT'], ['Intern', 'INTERN']], {}, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" } %>
+          </div>
+
+          <div class="col-md-6">
+            <%= f.label :salary, "Gross monthly salary (₹)", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.number_field :salary, step: 0.01, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+          </div>
+
+          <div class="col-12">
+            <%= f.label :dateOfJoining, "Date of Joining", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.date_field :dateOfJoining, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+          </div>
+
+          <div class="col-12">
+            <%= f.label :managerId, "Reporting Manager", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.select :managerId, options_from_collection_for_select(Employee.joins(:user).where(isArchived: [false, nil]).order('users.firstName'), :id, :reportingTo, @employee.managerId), { include_blank: "Unassigned" }, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" } do %>
+              <option value="">No Manager / Self Reporting</option>
+              <% Employee.joins(:user).where(isArchived: [false, nil]).order('users.firstName').each do |mgr| %>
+                <option value="<%= mgr.id %>" <%= 'selected' if mgr.id == @employee.managerId %>><%= mgr.user.full_name rescue 'Unknown' %> (<%= mgr.employeeId %>)</option>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Statutory details -->
+    <div class="col-12">
+      <div class="card glass-card p-4">
+        <h3 class="text-white font-heading fs-5 mb-4 border-bottom border-secondary border-opacity-25 pb-3">
+          <i class="bi bi-file-earmark-lock text-purple-400"></i> Statutory & Personal details
+        </h3>
+        
+        <div class="row g-3">
+          <div class="col-md-4">
+            <%= f.label :panNumber, "PAN Card Number", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.text_field :panNumber, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+          </div>
+
+          <div class="col-md-4">
+            <%= f.label :aadharNumber, "Aadhaar Card Number", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.text_field :aadharNumber, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+          </div>
+
+          <div class="col-md-4">
+            <%= f.label :gender, class: "form-label text-secondary small fw-semibold" %>
+            <%= f.select :gender, [['Male', 'MALE'], ['Female', 'FEMALE'], ['Other', 'OTHER']], { include_blank: "Select Gender" }, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" } %>
+          </div>
+
+          <div class="col-md-4">
+            <%= f.label :bankName, "Bank Name", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.text_field :bankName, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2", placeholder: "e.g. HDFC Bank" %>
+          </div>
+
+          <div class="col-md-4">
+            <%= f.label :bankAccount, "Bank Account Number", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.text_field :bankAccount, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2" %>
+          </div>
+
+          <div class="col-md-4">
+            <%= f.label :bankIfsc, "Bank IFSC Code", class: "form-label text-secondary small fw-semibold" %>
+            <%= f.text_field :bankIfsc, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2", placeholder: "e.g. HDFC0000244" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-3 mt-4">
+    <%= link_to "Cancel", employees_path, class: "btn btn-outline-secondary py-2.5 px-4 border-secondary border-opacity-25 text-secondary" %>
+    <%= f.submit "Save Employee profile", class: "btn btn-premium py-2.5 px-4" %>
+  </div>
+<% end %>

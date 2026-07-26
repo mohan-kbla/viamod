@@ -1,0 +1,75 @@
+<%= form_for(@candidate) do |f| %>
+  <% if @candidate.errors.any? %>
+    <div class="alert alert-danger glass-card border-danger text-danger-emphasis mb-4 p-4" role="alert">
+      <h5 class="font-heading mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Validation Failures:</h5>
+      <ul class="mb-0 small">
+        <% @candidate.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <%= f.label :name, "Candidate Full Name", class: "form-label text-secondary small fw-semibold" %>
+      <%= f.text_field :name, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5", required: true, placeholder: "e.g. Ramesh Kumar" %>
+    </div>
+    
+    <div class="col-md-6">
+      <%= f.label :email, "Candidate Email", class: "form-label text-secondary small fw-semibold" %>
+      <%= f.email_field :email, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5", required: true, placeholder: "e.g. ramesh@example.com" %>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <%= f.label :phone, "Phone Number", class: "form-label text-secondary small fw-semibold" %>
+      <%= f.text_field :phone, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5", placeholder: "e.g. +91 9876543210" %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :jobPostingId, "Applied Job Opening", class: "form-label text-secondary small fw-semibold" %>
+      <%= f.collection_select :jobPostingId, @job_postings, :id, :title, { include_blank: "Select opening..." }, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5", required: true } %>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <%= f.label :stage, "Pipeline Stage", class: "form-label text-secondary small fw-semibold" %>
+      <%= f.select :stage, [['Applied', 'APPLIED'], ['Shortlisted', 'SHORTLISTED'], ['Interviewed', 'INTERVIEWED'], ['Hired', 'HIRED'], ['Rejected', 'REJECTED']], {}, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5" } %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :rating, "Screening Rating", class: "form-label text-secondary small fw-semibold" %>
+      <%= f.select :rating, [['5 - Outstanding', 5], ['4 - Great', 4], ['3 - Good', 3], ['2 - Average', 2], ['1 - Bad', 1]], { include_blank: "No Rating" }, { class: "form-select bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5" } %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :aiScore, "Screening AI Score", class: "form-label text-secondary small fw-semibold" %>
+      <%= f.number_field :aiScore, step: 0.1, max: 10.0, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5", placeholder: "e.g. 8.5" %>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <%= f.label :interviewDate, "Scheduled Interview Date", class: "form-label text-secondary small fw-semibold" %>
+      <%= f.datetime_local_field :interviewDate, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5" %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :resumeUrl, "Resume File URL Link", class: "form-label text-secondary small fw-semibold" %>
+      <%= f.text_field :resumeUrl, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2.5", placeholder: "e.g. /uploads/resumes/ramesh.pdf" %>
+    </div>
+  </div>
+
+  <div class="mb-4">
+    <%= f.label :notes, "Screening Evaluation Notes", class: "form-label text-secondary small fw-semibold" %>
+    <%= f.text_area :notes, rows: 4, class: "form-control bg-dark bg-opacity-20 text-white border-secondary border-opacity-25 py-2", placeholder: "Evaluation feedback notes..." %>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2">
+    <%= link_to "Cancel", candidates_path, class: "btn btn-outline-secondary border-secondary border-opacity-25 text-secondary px-4 py-2" %>
+    <%= f.submit @candidate.new_record? ? "Create Profile" : "Save Changes", class: "btn btn-premium px-4 py-2" %>
+  </div>
+<% end %>

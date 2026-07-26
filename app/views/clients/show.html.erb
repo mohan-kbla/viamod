@@ -1,0 +1,127 @@
+<div class="container py-4" style="max-width: 800px;">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-flex align-items-center justify-content-center rounded-circle font-heading text-white fw-bold bg-indigo-500 bg-opacity-10 text-indigo-400 border border-indigo-500 border-opacity-30 fs-4" style="width: 50px; height: 50px;">
+        <%= @client.name[0].upper rescue 'C' %>
+      </div>
+      <div>
+        <h1 class="text-white mb-0 font-heading fs-3"><%= @client.name %></h1>
+        <p class="text-secondary small mb-0">Client Account Directory Details</p>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="<%= clients_path %>" class="btn btn-outline-secondary d-flex align-items-center gap-2 border-secondary border-opacity-25 text-secondary py-2 px-3">
+        <i class="bi bi-arrow-left"></i> Back
+      </a>
+      <% if policy(@client).edit? %>
+        <a href="<%= edit_client_path(@client) %>" class="btn btn-outline-warning d-flex align-items-center gap-2 border-warning border-opacity-25 text-warning py-2 px-3">
+          <i class="bi bi-pencil"></i> Edit Profile
+        </a>
+      <% end %>
+      <% if policy(@client).destroy? %>
+        <%= button_to client_path(@client), method: :delete, data: { confirm: "Are you sure?" }, class: "btn btn-outline-danger d-flex align-items-center gap-2 border-danger border-opacity-25 text-danger py-2 px-3" do %>
+          <i class="bi bi-trash"></i> Delete
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Client Details parameters -->
+    <div class="col-md-7">
+      <div class="card glass-card p-4 mb-4">
+        <h5 class="text-white font-heading mb-4 border-bottom border-secondary border-opacity-20 pb-3">Client Parameters</h5>
+        
+        <table class="table table-borderless table-sm text-secondary small">
+          <tr>
+            <td class="ps-0 py-2 text-muted" style="width: 140px;">Client Code:</td>
+            <td class="fw-semibold text-light py-2"><%= @client.code %></td>
+          </tr>
+          <tr>
+            <td class="ps-0 py-2 text-muted">Industry Type:</td>
+            <td class="fw-semibold text-light py-2"><%= @client.industry.present? ? @client.industry : 'N/A' %></td>
+          </tr>
+          <tr>
+            <td class="ps-0 py-2 text-muted">GST Registrations:</td>
+            <td class="fw-semibold text-light py-2"><%= @client.gst.present? ? @client.gst : 'N/A' %></td>
+          </tr>
+          <tr>
+            <td class="ps-0 py-2 text-muted">PAN Card:</td>
+            <td class="fw-semibold text-light py-2"><%= @client.pan.present? ? @client.pan : 'N/A' %></td>
+          </tr>
+          <tr>
+            <td class="ps-0 py-2 text-muted">Location:</td>
+            <td class="fw-semibold text-light py-2"><%= @client.city %>, <%= @client.state %> &bull; <%= @client.country %></td>
+          </tr>
+          <tr>
+            <td class="ps-0 py-2 text-muted">Website:</td>
+            <td class="py-2">
+              <% if @client.website.present? %>
+                <a href="<%= @client.website %>" target="_blank" class="text-indigo-400"><%= @client.website %></a>
+              <% else %>
+                <span class="text-muted">N/A</span>
+              <% end %>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="card glass-card p-4">
+        <h5 class="text-white font-heading mb-4 border-bottom border-secondary border-opacity-20 pb-3">Billing & SLA Terms</h5>
+        
+        <table class="table table-borderless table-sm text-secondary small">
+          <tr>
+            <td class="ps-0 py-2 text-muted" style="width: 140px;">Contract:</td>
+            <td class="fw-semibold text-light py-2"><%= @client.contractTitle.present? ? @client.contractTitle : 'N/A' %></td>
+          </tr>
+          <tr>
+            <td class="ps-0 py-2 text-muted">Duration:</td>
+            <td class="fw-semibold text-light py-2"><%= @client.startDate&.strftime('%b %d, %Y') %> &mdash; <%= @client.endDate&.strftime('%b %d, %Y') %></td>
+          </tr>
+          <tr>
+            <td class="ps-0 py-2 text-muted">Billing Cycle:</td>
+            <td class="fw-semibold text-light py-2"><%= @client.billingCycle.present? ? @client.billingCycle : 'N/A' %></td>
+          </tr>
+          <tr>
+            <td class="ps-0 py-2 text-muted">SLA Response:</td>
+            <td class="fw-semibold text-light py-2"><%= @client.slaTarget.present? ? "#{@client.slaTarget} Hours" : 'N/A' %></td>
+          </tr>
+          <tr>
+            <td class="ps-0 py-2 text-muted">Terms / Currency:</td>
+            <td class="fw-semibold text-light py-2"><%= @client.paymentTerms %> / <%= @client.currency %></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Client Contacts column -->
+    <div class="col-md-5">
+      <div class="card glass-card p-4 h-100">
+        <h5 class="text-white font-heading mb-4 border-bottom border-secondary border-opacity-20 pb-3">Account Contacts</h5>
+        
+        <div class="d-flex flex-column gap-3">
+          <% if @client.client_contacts.any? %>
+            <% @client.client_contacts.each do |c| %>
+              <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.04);">
+                <div class="d-flex justify-content-between align-items-start">
+                  <h6 class="text-white mb-0.5 small fw-semibold"><%= c.name %></h6>
+                  <% if c.isPrimary %>
+                    <span class="badge bg-indigo bg-opacity-10 text-indigo border border-indigo border-opacity-25" style="font-size: 9px;">Primary</span>
+                  <% end %>
+                </div>
+                <span class="text-secondary small d-block mb-1.5" style="font-size: 11px;"><%= c.designation %></span>
+                <span class="text-light small d-block" style="font-size: 11px;"><i class="bi bi-envelope me-1.5 text-muted"></i><%= c.email %></span>
+                <% if c.phone.present? %>
+                  <span class="text-light small d-block" style="font-size: 11px;"><i class="bi bi-telephone me-1.5 text-muted"></i><%= c.phone %></span>
+                <% end %>
+              </div>
+            <% end %>
+          <% else %>
+            <p class="text-muted small text-center py-4 mb-0">No contacts mapped to this account.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
