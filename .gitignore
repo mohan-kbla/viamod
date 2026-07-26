@@ -1,0 +1,36 @@
+# Ignore bundler config
+/.bundle
+
+# Ignore log files
+/log/*
+!/log/.keep
+
+# Ignore temporary files
+/tmp/*
+!/tmp/.keep
+
+# Ignore Bootsnap cache
+/tmp/cache
+
+# Ignore PID files
+/tmp/pids/*
+!/tmp/pids/.keep
+
+# Ignore storage
+/storage/*
+!/storage/.keep
+
+# Ignore uploaded files
+/public/system
+/public/uploads
+
+# Ignore environment files
+.env
+.env.*
+
+# Ignore node modules
+/node_modules
+
+# Ignore IDE files
+.vscode/
+.idea/
