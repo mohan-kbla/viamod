@@ -43,7 +43,7 @@ gem "image_processing", "1.14.0"
 gem "roo"
 
 # Build tools & environment requirements
-gem "erb", "6.0.4"
+gem "erb", "6.0.6"
 gem "rdoc", "8.0.0"
 gem "irb", "1.18.0"
 
