@@ -39,7 +39,7 @@ gem "kamal", "2.12.0", require: false
 gem "thruster", "0.1.23", require: false
 
 # Image processing
-gem "image_processing", "1.14.0"
+gem "image_processing", "2.0.2"
 gem "roo"
 
 # Build tools & environment requirements
