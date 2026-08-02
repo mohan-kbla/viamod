@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-gem "rails", "8.1.3"
+gem "rails", "8.1.3.1"
 gem "propshaft", "1.3.2"
 
 # Local DB is SQLite3 to bypass GCC compiler requirements on Ubuntu Core
