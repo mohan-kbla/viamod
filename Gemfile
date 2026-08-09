@@ -29,7 +29,7 @@ gem "sidekiq", "8.1.6"
 
 # Active Job & Caching backends (Rails 8 defaults)
 gem "solid_cache", "1.0.10"
-gem "solid_queue", "1.4.0"
+gem "solid_queue", "1.6.0"
 
 # Boot time caching
 gem "bootsnap", "1.24.6", require: false
