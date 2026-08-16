@@ -4,7 +4,7 @@ gem "rails", "8.1.3"
 gem "propshaft", "1.3.2"
 
 # Local DB is SQLite3 to bypass GCC compiler requirements on Ubuntu Core
-gem "sqlite3", "2.9.5"
+gem "sqlite3", "2.9.6"
 gem "puma", "8.0.2"
 
 # Hotwire / Frontend
