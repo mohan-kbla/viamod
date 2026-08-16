@@ -36,7 +36,7 @@ gem "bootsnap", "1.24.6", require: false
 
 # Deploy and Server
 gem "kamal", "2.12.0", require: false
-gem "thruster", "0.1.23", require: false
+gem "thruster", "0.1.25", require: false
 
 # Image processing
 gem "image_processing", "1.14.0"
