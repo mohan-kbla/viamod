@@ -32,7 +32,7 @@ gem "solid_cache", "1.0.10"
 gem "solid_queue", "1.4.0"
 
 # Boot time caching
-gem "bootsnap", "1.24.6", require: false
+gem "bootsnap", "1.25.0", require: false
 
 # Deploy and Server
 gem "kamal", "2.12.0", require: false
