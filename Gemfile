@@ -55,7 +55,7 @@ end
 group :development, :test do
   gem "debug", "1.11.1", require: "debug/prelude"
   gem "bundler-audit", "0.9.3", require: false
-  gem "brakeman", "8.0.5", require: false
+  gem "brakeman", "8.0.6", require: false
   gem "rubocop-rails-omakase", "1.1.0", require: false
 end
 
